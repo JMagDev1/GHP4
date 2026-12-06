@@ -30,6 +30,8 @@ function applyTheme(){
   const t = THEMES[S.theme] || THEMES.Ember;
   const r = document.documentElement.style;
   r.setProperty('--accent', t.a);
+  const fav = $('fav');
+  if (fav) fav.href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#14141a"/><circle cx="32" cy="32" r="17" fill="none" stroke="${t.a}" stroke-width="8"/><circle cx="32" cy="32" r="6" fill="#fff"/></svg>`);
   r.setProperty('--tint', `rgba(0,0,0,${S.dim/100})`);
   $('shade').style.background = `radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.55)),${t.t.replace(/[\d.]+\)$/, (S.dim/100)+')')}`;
   document.querySelectorAll('#themes button').forEach(b => b.classList.toggle('on', b.dataset.t === S.theme));
