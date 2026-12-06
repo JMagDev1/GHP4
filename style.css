@@ -69,3 +69,8 @@ dialog label{display:block;font-size:.82rem;opacity:.8}
 #credit{position:fixed;left:18px;bottom:20px;font-size:.75rem;opacity:.75}
 #credit a{color:inherit}
 @media (max-width:560px){.fab{left:12px;right:12px;justify-content:center;flex-wrap:wrap}#credit{display:none}}
+
+dialog{overflow:hidden;max-width:92vw}
+dialog form{margin:0}
+dialog input{display:block;min-width:0;max-width:100%}
+dialog h3{margin-bottom:.9rem}

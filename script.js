@@ -169,10 +169,14 @@ $('reset').onclick = () => { try { localStorage.removeItem('hp'); localStorage.r
 document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement.tagName !== 'INPUT'){ e.preventDefault(); $('q').focus(); } });
 
 /* boot */
-syncUI(); applyTheme(); renderLinks(); tick();
-const minWait = new Promise(r => setTimeout(r, 1400));
-Promise.all([newBackground(false), minWait]).finally(() => {
-  $('loader').classList.add('done');
-  if (!S.ukey && S.cat !== 'none' && S.cat !== 'custom') P.classList.add('open');
-});
+const hideLoader = () => $('loader').classList.add('done');
+setTimeout(hideLoader, 6000); // failsafe so the loader can never hang
+try {
+  syncUI(); applyTheme(); renderLinks(); tick();
+  const minWait = new Promise(r => setTimeout(r, 1400));
+  Promise.all([newBackground(false), minWait]).catch(() => {}).finally(() => {
+    hideLoader();
+    if (!S.ukey && S.cat !== 'none' && S.cat !== 'custom') P.classList.add('open');
+  });
+} catch (e) { console.error(e); hideLoader(); }
 })();
