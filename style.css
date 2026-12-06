@@ -74,3 +74,15 @@ dialog{overflow:hidden;max-width:92vw}
 dialog form{margin:0}
 dialog input{display:block;min-width:0;max-width:100%}
 dialog h3{margin-bottom:.9rem}
+
+#bg,#bg2{transition:opacity 1.2s ease,transform .6s ease-out;transform:translate(var(--px,0px),var(--py,0px)) scale(1.06)}
+#meta{display:flex;gap:1.4rem;flex-wrap:wrap;justify-content:center;font-size:1rem;opacity:.9;margin-top:-.8rem;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+#meta:empty{display:none}
+#eng{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;margin-top:-.5rem}
+.pill{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);backdrop-filter:blur(10px);color:var(--text);padding:.3rem .8rem;border-radius:999px;font:inherit;font-size:.78rem;cursor:pointer;transition:.2s}
+.pill:hover{background:rgba(255,255,255,.22)}
+.pill.on{background:var(--accent);color:#000;border-color:var(--accent)}
+.tile .n{position:absolute;top:-4px;left:8px;min-width:18px;height:18px;border-radius:9px;background:rgba(0,0,0,.55);font-size:.68rem;display:grid;place-items:center;opacity:0;transition:.2s;z-index:1}
+.tile:hover .n,.tile:focus-within .n{opacity:1}
+body.editing .tile:not(.add){cursor:grab}
+body.editing .tile:not(.add) .ic{outline:2px dashed var(--accent);outline-offset:3px}
