@@ -8,7 +8,7 @@ const THEMES = {
   Rose:{a:'#ff7aa8',t:'rgba(40,8,22,.45)'},
   Mono:{a:'#e8e8e8',t:'rgba(0,0,0,.4)'}
 };
-const DEF = {theme:'Ember',cat:'nature',curl:'',ukey:'',dim:45,fresh:true,h24:true,name:'',
+const DEF = {theme:'Ember',cat:'nature',curl:'',ukey:'',dim:45,fresh:false,h24:true,name:'',
   links:[{n:'YouTube',u:'https://www.youtube.com'},{n:'Gmail',u:'https://mail.google.com'},{n:'GitHub',u:'https://github.com'}]};
 const $ = id => document.getElementById(id);
 const load = () => { try { return {...DEF, ...JSON.parse(localStorage.getItem('hp') || '{}')}; } catch { return {...DEF}; } };
@@ -33,43 +33,55 @@ function applyTheme(){
   r.setProperty('--tint', `rgba(0,0,0,${S.dim/100})`);
   $('shade').style.background = `radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.55)),${t.t.replace(/[\d.]+\)$/, (S.dim/100)+')')}`;
   document.querySelectorAll('#themes button').forEach(b => b.classList.toggle('on', b.dataset.t === S.theme));
-  if (S.cat === 'none') setBg(`linear-gradient(135deg,${t.a},#14141a 70%)`, true);
+  if (onGradient) setBg(grad(), true);
 }
 $('themes').innerHTML = Object.entries(THEMES).map(([n,t]) => `<button data-t="${n}" title="${n}" aria-label="${n}" style="background:${t.a}"></button>`).join('');
 $('themes').onclick = e => { const b = e.target.closest('button'); if (b){ S.theme = b.dataset.t; save(); applyTheme(); } };
 
 /* background images */
-let front = $('bg'), back = $('bg2');
+let front = $('bg'), back = $('bg2'), onGradient = false;
+const grad = () => `linear-gradient(135deg,${(THEMES[S.theme]||THEMES.Ember).a},#14141a 70%)`;
 function setBg(val, isGradient){
+  onGradient = !!isGradient;
   back.style.backgroundImage = isGradient ? val : `url("${val}")`;
   back.style.opacity = 1; front.style.opacity = 0;
   [front, back] = [back, front];
 }
-function preload(url){
-  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(url); i.onerror = rej; i.src = url; });
+const preload = url => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(url); i.onerror = rej; i.src = url; });
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 4500);
 }
-async function pickImage(){
-  if (S.cat === 'none') return null;
-  if (S.cat === 'custom') return S.curl || null;
-  if (S.ukey){
-    try {
-      const r = await fetch(`https://api.unsplash.com/photos/random?orientation=landscape&query=${encodeURIComponent(S.cat)}&client_id=${encodeURIComponent(S.ukey)}`);
-      if (r.ok){ const j = await r.json(); return j.urls.regular; }
-    } catch {}
-  }
-  return `https://loremflickr.com/1920/1080/${encodeURIComponent(S.cat)}?lock=${Math.floor(Math.random()*99999)}`;
+function setCredit(c){
+  const el = $('credit');
+  el.innerHTML = c ? `Photo by <a href="${esc(c.l)}" target="_blank" rel="noopener">${esc(c.n)}</a> on <a href="https://unsplash.com/?utm_source=homepage&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>` : '';
+}
+async function fetchUnsplash(){
+  const r = await fetch(`https://api.unsplash.com/photos/random?orientation=landscape&query=${encodeURIComponent(S.cat)}&client_id=${encodeURIComponent(S.ukey)}`);
+  if (r.status === 401) throw new Error('Unsplash rejected that key. Check it in Customize.');
+  if (r.status === 403) throw new Error('Unsplash limit reached. Free keys allow 50 requests an hour.');
+  if (!r.ok) throw new Error('Unsplash error ' + r.status);
+  const p = await r.json();
+  return {u:p.urls.regular, n:p.user.name, l:p.links.html + '?utm_source=homepage&utm_medium=referral'};
 }
 async function newBackground(forceNew){
-  if (S.cat === 'none'){ applyTheme(); return; }
-  let url = (!forceNew && !S.fresh) ? localStorage.getItem('hp_last') : null;
-  if (!url) url = await pickImage();
-  if (!url) return;
+  setCredit(null);
+  if (S.cat === 'none'){ setBg(grad(), true); return; }
   try {
-    await preload(url);
-    setBg(url);
-    try { localStorage.setItem('hp_last', url); } catch {}
-  } catch {
-    setBg(`linear-gradient(135deg,${(THEMES[S.theme]||THEMES.Ember).a},#14141a 70%)`, true);
+    if (S.cat === 'custom'){
+      if (!S.curl){ setBg(grad(), true); return; }
+      await preload(S.curl); setBg(S.curl); return;
+    }
+    if (!S.ukey){ setBg(grad(), true); toast('Add your Unsplash access key in Customize to load photos.'); return; }
+    let img = null;
+    if (!forceNew && !S.fresh){ try { img = JSON.parse(localStorage.getItem('hp_last')); } catch {} }
+    if (!img || !img.u){ img = await fetchUnsplash(); }
+    await preload(img.u);
+    setBg(img.u); setCredit(img);
+    try { localStorage.setItem('hp_last', JSON.stringify(img)); } catch {}
+  } catch (e) {
+    setBg(grad(), true);
+    toast(e && e.message && !/^undefined/.test(e.message) ? e.message : 'Could not load an image. Check your connection.');
   }
 }
 
@@ -137,11 +149,16 @@ $('refresh').onclick = () => newBackground(true);
 function syncUI(){
   $('cat').value = S.cat; $('curl').value = S.curl; $('ukey').value = S.ukey;
   $('dim').value = S.dim; $('fresh').checked = S.fresh; $('h24').checked = S.h24; $('name').value = S.name;
-  $('customBox').hidden = S.cat !== 'custom';
+  $('curl').hidden = S.cat !== 'custom';
 }
-$('cat').onchange = e => { S.cat = e.target.value; $('customBox').hidden = S.cat !== 'custom'; save(); newBackground(true); };
+$('ksave').onclick = () => {
+  S.ukey = $('ukey').value.trim(); save();
+  if (!S.ukey){ toast('Paste your Unsplash access key first.'); return; }
+  if (S.cat === 'none' || S.cat === 'custom'){ S.cat = 'nature'; $('cat').value = 'nature'; $('curl').hidden = true; save(); }
+  newBackground(true);
+};
+$('cat').onchange = e => { S.cat = e.target.value; $('curl').hidden = S.cat !== 'custom'; save(); newBackground(true); };
 $('curl').onchange = e => { S.curl = e.target.value.trim(); save(); newBackground(true); };
-$('ukey').onchange = e => { S.ukey = e.target.value.trim(); save(); newBackground(true); };
 $('dim').oninput = e => { S.dim = +e.target.value; save(); applyTheme(); };
 $('fresh').onchange = e => { S.fresh = e.target.checked; save(); };
 $('h24').onchange = e => { S.h24 = e.target.checked; save(); tick(); };
@@ -154,5 +171,8 @@ document.addEventListener('keydown', e => { if (e.key === '/' && document.active
 /* boot */
 syncUI(); applyTheme(); renderLinks(); tick();
 const minWait = new Promise(r => setTimeout(r, 1400));
-Promise.all([newBackground(false), minWait]).finally(() => $('loader').classList.add('done'));
+Promise.all([newBackground(false), minWait]).finally(() => {
+  $('loader').classList.add('done');
+  if (!S.ukey && S.cat !== 'none' && S.cat !== 'custom') P.classList.add('open');
+});
 })();

@@ -28,32 +28,45 @@
 </div>
 
 <aside id="panel" aria-label="Settings">
-  <h2>Customize</h2>
-  <label>Color theme</label>
-  <div class="sw" id="themes"></div>
-  <label for="cat">Image category</label>
-  <select id="cat">
-    <option value="nature">Nature</option><option value="mountains">Mountains</option>
-    <option value="ocean">Ocean</option><option value="city">City</option>
-    <option value="space">Space</option><option value="architecture">Architecture</option>
-    <option value="forest">Forest</option><option value="abstract">Abstract</option>
-    <option value="minimal">Minimal</option><option value="custom">My own image URL</option>
-    <option value="none">Gradient only (no image)</option>
-  </select>
-  <div id="customBox" hidden>
-    <label for="curl">Image URL</label>
-    <input id="curl" type="text" placeholder="https://…/photo.jpg">
-  </div>
-  <label for="ukey">Unsplash access key (optional)</label>
-  <input id="ukey" type="password" placeholder="Paste key for real Unsplash photos">
-  <small>Free at unsplash.com/developers. Without a key, photos come from a free random photo service.</small>
-  <label for="dim">Darken image</label>
-  <input id="dim" type="range" min="0" max="80" value="45" style="width:100%">
-  <div class="row"><input id="fresh" type="checkbox"><label for="fresh" style="margin:0">New image on every tab</label></div>
-  <div class="row"><input id="h24" type="checkbox"><label for="h24" style="margin:0">24-hour clock</label></div>
-  <div class="row"><input id="name" type="text" placeholder="Your name (for the greeting)"></div>
-  <div class="row"><button class="btn" id="close">Done</button><button class="btn" id="reset">Reset all</button></div>
+  <header><h2>Customize</h2><button class="ghost" id="close" aria-label="Close settings">&times;</button></header>
+
+  <section>
+    <h3>Unsplash access key <em>required</em></h3>
+    <div class="inline"><input id="ukey" type="password" placeholder="Paste your access key" autocomplete="off"><button class="btn" id="ksave">Save</button></div>
+    <small>Create a free app at unsplash.com/developers and copy its Access Key. Photos won't load without it. Free keys allow 50 requests an hour.</small>
+  </section>
+
+  <section>
+    <h3>Background</h3>
+    <select id="cat" aria-label="Image category">
+      <option value="nature">Nature</option><option value="mountains">Mountains</option>
+      <option value="ocean">Ocean</option><option value="city">City</option>
+      <option value="space">Space</option><option value="architecture">Architecture</option>
+      <option value="forest">Forest</option><option value="abstract">Abstract</option>
+      <option value="minimal">Minimal</option><option value="custom">My own image URL</option>
+      <option value="none">Gradient only</option>
+    </select>
+    <input id="curl" type="text" placeholder="https://.../photo.jpg" hidden aria-label="Image URL">
+    <label class="check"><input id="fresh" type="checkbox">New image on every tab</label>
+  </section>
+
+  <section>
+    <h3>Theme</h3>
+    <div class="sw" id="themes"></div>
+    <label class="lbl" for="dim">Darken image</label>
+    <input id="dim" type="range" min="0" max="80" value="45">
+  </section>
+
+  <section>
+    <h3>General</h3>
+    <input id="name" type="text" placeholder="Your name (for the greeting)" aria-label="Your name">
+    <label class="check"><input id="h24" type="checkbox">24-hour clock</label>
+  </section>
+
+  <footer><button class="btn" id="reset">Reset all</button></footer>
 </aside>
+<div id="toast" role="status"></div>
+<div id="credit"></div>
 
 <dialog id="dlg">
   <form method="dialog" id="lf">
