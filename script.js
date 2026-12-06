@@ -209,14 +209,16 @@ async function weather(){
   try {
     let g = null; try { g = JSON.parse(localStorage.getItem('hp_geo')); } catch {}
     if (!g || g.q !== S.city){
-      const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(S.city))).json();
+      const [nm, cc] = S.city.split(',').map(s => s.trim());
+      const code = cc ? (cc.toUpperCase() === 'UK' ? 'GB' : cc.toUpperCase()) : '';
+      const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(nm) + (/^[A-Z]{2}$/.test(code) ? '&countryCode=' + code : ''))).json();
       const p = r.results && r.results[0];
       if (!p){ el.textContent = 'City not found'; return; }
       g = {q:S.city, lat:p.latitude, lon:p.longitude, n:p.name};
       try { localStorage.setItem('hp_geo', JSON.stringify(g)); } catch {}
     }
     const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&current=temperature_2m,weather_code`)).json();
-    el.textContent = `${Math.round(w.current.temperature_2m)}°C, ${WX[w.current.weather_code] || 'Unsettled'} in ${g.n}`;
+    el.textContent = `${Math.round(w.current.temperature_2m)}°C, ${WX[w.current.weather_code] || 'Unsettled'} in ${g.n.replace(/londonderry/i, 'Derry')}`;
   } catch { el.textContent = ''; }
 }
 $('city').onchange = e => { S.city = e.target.value.trim(); save(); weather(); };
