@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loader"><div class="orbit"><i></i><i></i><i></i></div><div id="loadtxt">LOADING</div></div>
+<div id="bg"></div><div id="bg2"></div><div id="shade"></div>
+
+<main>
+  <div id="clock">00:00</div>
+  <div id="greet"></div>
+  <form id="sf" action="https://www.google.com/search" method="get">
+    <input id="q" name="q" type="search" placeholder="Search Google" autocomplete="off" aria-label="Search Google" autofocus>
+  </form>
+  <div id="links"></div>
+</main>
+
+<div class="fab">
+  <button id="edit">Edit links</button>
+  <button id="refresh">New image</button>
+  <button id="gear">Customize</button>
+</div>
+
+<aside id="panel" aria-label="Settings">
+  <h2>Customize</h2>
+  <label>Color theme</label>
+  <div class="sw" id="themes"></div>
+  <label for="cat">Image category</label>
+  <select id="cat">
+    <option value="nature">Nature</option><option value="mountains">Mountains</option>
+    <option value="ocean">Ocean</option><option value="city">City</option>
+    <option value="space">Space</option><option value="architecture">Architecture</option>
+    <option value="forest">Forest</option><option value="abstract">Abstract</option>
+    <option value="minimal">Minimal</option><option value="custom">My own image URL</option>
+    <option value="none">Gradient only (no image)</option>
+  </select>
+  <div id="customBox" hidden>
+    <label for="curl">Image URL</label>
+    <input id="curl" type="text" placeholder="https://…/photo.jpg">
+  </div>
+  <label for="ukey">Unsplash access key (optional)</label>
+  <input id="ukey" type="password" placeholder="Paste key for real Unsplash photos">
+  <small>Free at unsplash.com/developers. Without a key, photos come from a free random photo service.</small>
+  <label for="dim">Darken image</label>
+  <input id="dim" type="range" min="0" max="80" value="45" style="width:100%">
+  <div class="row"><input id="fresh" type="checkbox"><label for="fresh" style="margin:0">New image on every tab</label></div>
+  <div class="row"><input id="h24" type="checkbox"><label for="h24" style="margin:0">24-hour clock</label></div>
+  <div class="row"><input id="name" type="text" placeholder="Your name (for the greeting)"></div>
+  <div class="row"><button class="btn" id="close">Done</button><button class="btn" id="reset">Reset all</button></div>
+</aside>
+
+<dialog id="dlg">
+  <form method="dialog" id="lf">
+    <h3 style="margin-bottom:.8rem;font-weight:500">Add quick link</h3>
+    <label for="lname">Name</label><input id="lname" type="text" maxlength="20" required>
+    <label for="lurl">Address</label><input id="lurl" type="text" placeholder="github.com" required>
+    <div id="err"></div>
+    <div class="acts"><button type="button" class="btn" id="lcancel">Cancel</button><button class="btn" id="lsave" type="submit">Add link</button></div>
+  </form>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>
